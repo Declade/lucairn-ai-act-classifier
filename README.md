@@ -139,7 +139,7 @@ The headline reflects internal consistency between the curated fixture corpus an
 
 The 100 % Article 5 figure above is measured on the repo's own fixtures only. On descriptions written in everyday language it is much lower:
 
-- **Sealed set, never seen by the rule author** (112 cases, 2026-12-08: 72 prohibited practices, 9 per letter, plus 40 lawful lookalikes; kept outside this repo): v0.4.0 caught 5 of 72; **v0.4.1 caught 39 of 72 (54 %)** (measured at commit 10049c06, before the regulator-read fixes that narrowed some exceptions), with 0 of 40 lookalikes wrongly marked prohibited and 0 wrong letters. Caught per letter: (a) 4/9, (b) 4/9, (c) 3/9, (d) 2/9, (e) 5/9, (f) 8/9, (g) 7/9, (h) 6/9.
+- **Sealed set, never seen by the rule author** (112 cases, 2026-12-08: 72 prohibited practices, 9 per letter, plus 40 lawful lookalikes; kept outside this repo): v0.4.0 caught 5 of 72; **v0.4.1 caught 36 of 72 (50 %)** (final release commit f54a058), with 1 of 40 lookalikes marked prohibited (a judicially authorised search for a named abduction victim, Art 5(1)(h)(i); kept prohibited with a safeguards note on purpose) and 0 wrong letters. Caught per letter: (a) 3/9, (b) 4/9, (c) 3/9, (d) 2/9, (e) 5/9, (f) 8/9, (g) 6/9, (h) 5/9.
 - **Dev set, written by the rule author** (`test/fixtures/use-cases/article-5-recall/`, 114 cases, `pnpm accuracy:article-5`): 75 of 75 prohibited caught, 0 of 39 lawful lookalikes wrongly prohibited (v0.4.0 on the original labels: 1 of 72, 3 of 42). This set overstates real-world recall.
 
 **Plainly: free-text detection of Article 5 practices misses many wordings.** A "no prohibition found" result on free text is not evidence that a system is lawful. The reliable way to check the eight prohibitions is the guided path, `--wizard`, which asks one yes/no question per Article 5(1) letter.
@@ -183,7 +183,7 @@ The classifier intentionally does NOT:
 - Distinguish provider vs deployer status. Both surfaces hit the same rule engine.
 - Decide whether a system actually qualifies for a statutory carve-out (e.g. Art 50(1) law-enforcement carve-out). The carve-out language is enumerated VERBATIM in the chapeau output for the consultant to apply downstream.
 - Implement full sub-letter narrowing for every Annex III paragraph. Coverage is complete across paragraphs 1-8 with conservative defaults: when narrowing is ambiguous we return an empty sub-letters array rather than over-claim.
-- Reliably detect Article 5 practices in free text. v0.4.1 caught 39 of 72 prohibited descriptions on a sealed test set (see [Accuracy](#accuracy)); use `--wizard` (one yes/no question per Article 5(1) letter) to check prohibitions.
+- Reliably detect Article 5 practices in free text. v0.4.1 caught 36 of 72 prohibited descriptions on a sealed test set (see [Accuracy](#accuracy)); use `--wizard` (one yes/no question per Article 5(1) letter) to check prohibitions.
 - Read negation. A negation word never changes the result; it only adds a "please check" note next to the affected result line (see [How negation works](#how-negation-works)).
 - Normalise plurals and German morphology in the keyword extractor. Compound nouns like `Emotionserkennungssystems` are a known v0.2 gap (cite [accuracy/KNOWN-MISCLASSIFICATIONS.md](./accuracy/KNOWN-MISCLASSIFICATIONS.md) §G-5).
 
