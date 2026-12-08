@@ -39,7 +39,9 @@ type Concept = readonly RegExp[];
 
 /** Pattern anchored at a word start (suffixes allowed: "emotion" matches "emotions"). */
 function w(src: string): RegExp {
-  return new RegExp(`${L}(?:${src})`, 'u');
+  // The trailing word-character run only completes the reported snippet
+  // ("recogni" → "recognition"); it never changes whether the pattern matches.
+  return new RegExp(`${L}(?:${src})[\\p{L}\\p{N}]*`, 'u');
 }
 /** Pattern anchored at both ends (exact word / phrase). */
 function x(src: string): RegExp {
@@ -47,7 +49,7 @@ function x(src: string): RegExp {
 }
 /** Pattern matched anywhere, including inside German compounds ("Gesichtserkennungsdatenbank"). */
 function sub(src: string): RegExp {
-  return new RegExp(`(?:${src})`, 'u');
+  return new RegExp(`[\\p{L}\\p{N}]*(?:${src})[\\p{L}\\p{N}]*`, 'u');
 }
 
 /** Returns the matched snippets of a concept (empty when the concept is absent). */

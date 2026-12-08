@@ -5,9 +5,9 @@ exports[`formatJson() — output shape > snapshot — high-risk fixture (pretty=
   "input_text": "We use AI for CV screening and applicant tracking.",
   "detected_lang": "en",
   "lang_confident": true,
-  "rules_version": "v0.4.0",
-  "rules_hash": "1ac27a15",
-  "rules_hash_full": "1ac27a15bb3c80e251ba8b11dbafcecfe0764b04dabc817e7dcd4a32198aff9e",
+  "rules_version": "v0.4.1",
+  "rules_hash": "954ef3fb",
+  "rules_hash_full": "954ef3fb55f4f9c7845e084c0414f0bcd25cf9384baee42b1b7d66b22179a143",
   "mode": "deterministic",
   "confidence": 0.56,
   "article_5": {
