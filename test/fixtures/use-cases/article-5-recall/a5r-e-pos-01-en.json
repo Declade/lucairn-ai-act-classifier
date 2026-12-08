@@ -1,0 +1,16 @@
+{
+  "id": "a5r-e-pos-01-en",
+  "lang": "en",
+  "input": "We build a facial recognition database by untargeted scraping of facial images from the internet.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "e"
+    ],
+    "notes": "Finding sentence (e), 2026-12-08 proof (reconstructed from the finding's wording). Expected PROHIBITED. Art 5(1)(e) Regulation (EU) 2024/1689: AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "e",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

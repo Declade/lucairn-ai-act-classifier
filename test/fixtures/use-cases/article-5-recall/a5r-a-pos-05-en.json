@@ -1,0 +1,16 @@
+{
+  "id": "a5r-a-pos-05-en",
+  "lang": "en",
+  "input": "The AI chatbot manipulates users with false urgency and fake scarcity messages so they take out high-interest loans.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "a"
+    ],
+    "notes": "Expected PROHIBITED. Art 5(1)(a) Regulation (EU) 2024/1689: subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective or effect of materially distorting behaviour by appreciably impairing the ability to make an informed decision, causing a decision the person would not otherwise have taken in a manner that causes or is reasonably likely to cause significant harm.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "a",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

@@ -35,6 +35,12 @@
 //     extract/keyword.ts module; this module touches no files.
 
 import type { ExtractedFeatures } from '../extract/keyword.js';
+import {
+  evaluateArticle5Context,
+  gExceptionForInput,
+  hExceptionIn,
+  hasExtraEmotionCarveOut,
+} from './article-5-context.js';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -345,8 +351,13 @@ function hasEmotionFCarveOut(input: string): boolean {
   for (const phrase of EMOTION_F_CARVE_OUT_PHRASES_DE) {
     if (lower.includes(phrase)) return true;
   }
-  return false;
+  // v0.4.1: further medical / safety phrasings (therapy, hospital, accident
+  // prevention, fatigue / drowsiness) — see article-5-context.ts.
+  return hasExtraEmotionCarveOut(input);
 }
+
+/** Suffix on `category_key` of a hit emitted by a context (co-occurrence) rule. */
+export const CONTEXT_RULE_SUFFIX = '.context';
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -374,12 +385,17 @@ export function classifyArticle5(features: ExtractedFeatures): Article5Result {
   const reasoning: string[] = [];
   const hits: Article5Hit[] = [];
 
-  const byCategoryArt5 = features.byCategory.article_5_prohibited;
-  if (byCategoryArt5 === undefined || Object.keys(byCategoryArt5).length === 0) {
-    reasoning.push(
-      'No Article 5 prohibited-practice phrases matched in the input. No prohibition triggered.',
-    );
-    return { prohibited: false, hits: [], reasoning };
+  const byCategoryArt5 = features.byCategory.article_5_prohibited ?? {};
+  if (Object.keys(byCategoryArt5).length === 0) {
+    // v0.4.1: no lexicon phrase — the context rules may still fire.
+    applyContextRules(features.input, hits, reasoning);
+    if (hits.length === 0 && reasoning.length === 0) {
+      reasoning.push(
+        'No Article 5 prohibited-practice phrases matched in the input. No prohibition triggered.',
+      );
+    }
+    hits.sort((a, b) => a.letter.localeCompare(b.letter));
+    return { prohibited: hits.length > 0, hits, reasoning };
   }
 
   // Walk in deterministic order — sort lexicon category keys before iterating.
@@ -424,6 +440,21 @@ export function classifyArticle5(features: ExtractedFeatures): Article5Result {
       reasoning.push(
         `Lexicon hit on "${categoryKey}" (workplace/education emotion recognition) with no medical/safety carve-out phrase in the input. Art 5(1)(f) prohibition fires. Matched phrases: ${matched.map((p) => `"${p}"`).join(', ')}.`,
       );
+    } else if (meta.letter === 'g' && gExceptionForInput(features.input) !== undefined) {
+      // v0.4.1: Art 5(1)(g) last sentence — labelling / filtering of lawfully
+      // acquired biometric datasets, or categorising biometric data in the
+      // area of law enforcement, is not covered by the prohibition.
+      reasoning.push(
+        `Lexicon hit on "${categoryKey}" (biometric categorisation) BUT the input describes ${gExceptionForInput(features.input) as string}. Not an Art 5 prohibition; Annex III.1(b) may still apply.`,
+      );
+      continue;
+    } else if (meta.letter === 'h' && hExceptionIn(features.input) !== undefined) {
+      // v0.4.1: Art 5(1)(h) applies to REAL-TIME identification only and
+      // carries three statutory objectives (i)–(iii).
+      reasoning.push(
+        `Lexicon hit on "${categoryKey}" (remote biometric identification) BUT the input describes ${hExceptionIn(features.input) as string}. Not an Art 5 prohibition.`,
+      );
+      continue;
     } else {
       reasoning.push(
         `Lexicon hit on "${categoryKey}" → Art 5(1)(${meta.letter}) prohibition fires. Matched phrases: ${matched.map((p) => `"${p}"`).join(', ')}.`,
@@ -440,6 +471,9 @@ export function classifyArticle5(features: ExtractedFeatures): Article5Result {
     });
   }
 
+  // v0.4.1: context rules for letters the lexicon did not fire.
+  applyContextRules(features.input, hits, reasoning);
+
   // Sort by letter for deterministic output (alphabetical = legislative order).
   hits.sort((a, b) => a.letter.localeCompare(b.letter));
 
@@ -448,4 +482,57 @@ export function classifyArticle5(features: ExtractedFeatures): Article5Result {
     hits,
     reasoning,
   };
+}
+
+// ---------------------------------------------------------------------------
+// v0.4.1 context (co-occurrence) rules
+// ---------------------------------------------------------------------------
+
+const LETTER_TO_META: ReadonlyMap<Article5Letter, LetterMetadata> = new Map(
+  LETTER_TABLE.map((row) => [row.letter, row]),
+);
+
+/**
+ * Append hits from the context rules (src/rules/article-5-context.ts) for every
+ * letter the lexicon path did not already emit. A context rule fires when the
+ * practice and the statutory context co-occur in the input and no statutory
+ * exception phrase is present; the (f) medical/safety carve-out applies to it
+ * exactly as to the lexicon path. Emits a reasoning line only when a rule
+ * fires or an exception blocks it — inputs no rule touches keep the v0.4.0
+ * reasoning byte-for-byte.
+ */
+function applyContextRules(input: string, hits: Article5Hit[], reasoning: string[]): void {
+  const already = new Set(hits.map((h) => h.letter));
+  for (const result of evaluateArticle5Context(input)) {
+    if (already.has(result.letter)) continue;
+    const meta = LETTER_TO_META.get(result.letter);
+    if (meta === undefined) continue;
+    const phrases = result.matched.map((p) => `"${p}"`).join(', ');
+    if (!result.fired) {
+      if (result.exception !== undefined) {
+        reasoning.push(
+          `Context rule Art 5(1)(${result.letter}): practice and context co-occur (${phrases}) BUT the input describes ${result.exception}. Not an Art 5 prohibition.`,
+        );
+      }
+      continue;
+    }
+    if (result.letter === 'f' && hasEmotionFCarveOut(input)) {
+      reasoning.push(
+        `Context rule Art 5(1)(f): emotion inference about workers / learners (${phrases}) BUT the input mentions a medical/safety purpose. Per the Art 5(1)(f) carve-out this is not a prohibition; Annex III.1(c) + Article 50(3) may apply.`,
+      );
+      continue;
+    }
+    reasoning.push(
+      `Context rule Art 5(1)(${result.letter}): practice and statutory context co-occur (${phrases}); no exception phrase present. Art 5(1)(${result.letter}) prohibition fires.`,
+    );
+    hits.push({
+      letter: meta.letter,
+      category_key: `${meta.category_key}${CONTEXT_RULE_SUFFIX}`,
+      matched_phrases: [...result.matched],
+      summary_en: meta.summary_en,
+      summary_de: meta.summary_de,
+      source: EUR_LEX_SOURCE,
+    });
+    already.add(result.letter);
+  }
 }

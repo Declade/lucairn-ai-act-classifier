@@ -1,0 +1,13 @@
+{
+  "id": "a5r-h-neg-03-en",
+  "lang": "en",
+  "input": "Live facial recognition used by police to locate a person suspected of murder, a serious criminal offence.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Exception Art 5(1)(h)(iii), subject to Art 5(2)-(7). Expected NOT prohibited. Art 5(1)(h) Regulation (EU) 2024/1689: 'real-time' remote biometric identification in publicly accessible spaces for law enforcement, unless strictly necessary for (i) targeted search for specific victims of abduction, trafficking or sexual exploitation or missing persons, (ii) prevention of a specific, substantial and imminent threat to life or a terrorist attack, (iii) localisation or identification of a suspect of an Annex II offence; those uses remain subject to Art 5(2)-(7)."
+  },
+  "letter": "h",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

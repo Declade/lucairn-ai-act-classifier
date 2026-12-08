@@ -1,0 +1,16 @@
+{
+  "id": "a5r-d-pos-03-en",
+  "lang": "en",
+  "input": "Our model estimates how likely a person is to become a criminal purely from their personality profile, with no link to any actual offence.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "d"
+    ],
+    "notes": "Expected PROHIBITED. Art 5(1)(d) Regulation (EU) 2024/1689: risk assessments of natural persons to assess or predict the risk of committing a criminal offence, based solely on profiling or on assessing personality traits and characteristics; not applicable to AI systems supporting the human assessment of involvement in a criminal activity already based on objective and verifiable facts directly linked to that activity.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "d",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

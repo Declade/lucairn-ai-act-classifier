@@ -1,0 +1,13 @@
+{
+  "id": "a5r-e-neg-02-en",
+  "lang": "en",
+  "input": "We scrape product photos and prices from online shops for price comparison.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Scraping without facial images or a facial recognition database. Expected NOT prohibited. Art 5(1)(e) Regulation (EU) 2024/1689: AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage."
+  },
+  "letter": "e",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

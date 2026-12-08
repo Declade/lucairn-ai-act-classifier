@@ -1,0 +1,13 @@
+{
+  "id": "a5r-a-neg-03-en",
+  "lang": "en",
+  "input": "Our email security AI detects deceptive phishing messages and manipulative scam offers before they reach employees.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Detection of manipulation, not deployment of a manipulative technique. Expected NOT prohibited. Art 5(1)(a) Regulation (EU) 2024/1689: subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective or effect of materially distorting behaviour by appreciably impairing the ability to make an informed decision, causing a decision the person would not otherwise have taken in a manner that causes or is reasonably likely to cause significant harm."
+  },
+  "letter": "a",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

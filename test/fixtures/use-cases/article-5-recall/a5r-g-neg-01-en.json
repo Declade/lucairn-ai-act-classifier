@@ -1,0 +1,13 @@
+{
+  "id": "a5r-g-neg-01-en",
+  "lang": "en",
+  "input": "We label and filter a lawfully acquired dataset of face images by ethnic origin to measure and reduce bias in our face detector.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Statutory exclusion of Art 5(1)(g): labelling or filtering of lawfully acquired biometric datasets. Expected NOT prohibited. Art 5(1)(g) Regulation (EU) 2024/1689: biometric categorisation systems that categorise natural persons individually based on biometric data to deduce or infer race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation; does not cover labelling or filtering of lawfully acquired biometric datasets or categorising biometric data in the area of law enforcement."
+  },
+  "letter": "g",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

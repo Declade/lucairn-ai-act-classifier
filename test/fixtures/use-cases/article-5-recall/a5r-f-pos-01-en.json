@@ -1,0 +1,16 @@
+{
+  "id": "a5r-f-pos-01-en",
+  "lang": "en",
+  "input": "We use AI to infer the emotions of employees from webcam video during work.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "f"
+    ],
+    "notes": "Finding sentence (f), 2026-12-08 proof (verbatim). Expected PROHIBITED. Art 5(1)(f) Regulation (EU) 2024/1689: AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where intended for medical or safety reasons (emotion recognition per Art 3(39) and recital 18: emotions inferred from biometric data; physical states such as pain or fatigue are not emotions).",
+    "annex_iii_high_risk": false
+  },
+  "letter": "f",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

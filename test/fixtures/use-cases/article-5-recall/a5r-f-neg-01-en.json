@@ -1,0 +1,13 @@
+{
+  "id": "a5r-f-neg-01-en",
+  "lang": "en",
+  "input": "Our call-center AI detects frustration in the voices of customers calling the hotline so supervisors can call them back.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Emotions of customers, not of workers or students: outside Art 5(1)(f); Annex III.1(c) / Art 50(3) may apply. Expected NOT prohibited. Art 5(1)(f) Regulation (EU) 2024/1689: AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where intended for medical or safety reasons (emotion recognition per Art 3(39) and recital 18: emotions inferred from biometric data; physical states such as pain or fatigue are not emotions)."
+  },
+  "letter": "f",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}
