@@ -39,6 +39,8 @@ import {
   evaluateArticle5Context,
   gExceptionForInput,
   hExceptionIn,
+  hObjectiveNote,
+  hasEmotionDecisionPurpose,
   hasExtraEmotionCarveOut,
 } from './article-5-context.js';
 
@@ -344,6 +346,10 @@ function hasPredictivePolicingDisambiguator(input: string): boolean {
  * reasons."
  */
 function hasEmotionFCarveOut(input: string): boolean {
+  // v0.4.1 review fix: an inference that feeds employment / education
+  // decisions is not "for medical or safety reasons", whatever else the
+  // input mentions.
+  if (hasEmotionDecisionPurpose(input)) return false;
   const lower = input.toLowerCase();
   for (const phrase of EMOTION_F_CARVE_OUT_PHRASES_EN) {
     if (lower.includes(phrase)) return true;
@@ -459,6 +465,8 @@ export function classifyArticle5(features: ExtractedFeatures): Article5Result {
       reasoning.push(
         `Lexicon hit on "${categoryKey}" → Art 5(1)(${meta.letter}) prohibition fires. Matched phrases: ${matched.map((p) => `"${p}"`).join(', ')}.`,
       );
+      const note = meta.letter === 'h' ? hObjectiveNote(features.input) : undefined;
+      if (note !== undefined) reasoning.push(note);
     }
 
     hits.push({
@@ -525,6 +533,8 @@ function applyContextRules(input: string, hits: Article5Hit[], reasoning: string
     reasoning.push(
       `Context rule Art 5(1)(${result.letter}): practice and statutory context co-occur (${phrases}); no exception phrase present. Art 5(1)(${result.letter}) prohibition fires.`,
     );
+    const note = result.letter === 'h' ? hObjectiveNote(input) : undefined;
+    if (note !== undefined) reasoning.push(note);
     hits.push({
       letter: meta.letter,
       category_key: `${meta.category_key}${CONTEXT_RULE_SUFFIX}`,

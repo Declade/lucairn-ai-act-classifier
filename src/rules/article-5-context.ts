@@ -66,6 +66,13 @@ function has(text: string, concept: Concept): boolean {
   return concept.some((re) => re.test(text));
 }
 
+/** Removes every match of every pattern of the concept (used to scope exceptions). */
+function stripAll(text: string, concept: Concept): string {
+  let out = text;
+  for (const re of concept) out = out.replace(new RegExp(re.source, 'gu'), ' ');
+  return out;
+}
+
 /** Token indexes whose token matches the concept (token-anchored). */
 function tokenIndexes(tokens: readonly string[], concept: Concept): number[] {
   const out: number[] = [];
@@ -127,7 +134,6 @@ const A_TECHNIQUE: Concept = [
   w('subliminal|subconscious'),
   w('below (?:the )?(?:threshold of )?(?:what (?:\\S+ ){0,3})?(?:conscious|awareness|perception)'),
   w('(?:cannot|can\'t|can not|do not|don\'t|not) (?:consciously )?(?:notice|perceive|be aware|detect|recogni[sz]e)'),
-  w('consciously (?:perceive|notice|register|see|hear)'),
   w('hidden (?:audio |visual |sound )?(?:cues|signals|messages|frames|images|sounds|triggers)'),
   w('imperceptible|inaudible|invisible to'),
   w('without (?:them |users |people |customers |listeners |viewers )?(?:realising|realizing|noticing|knowing|being aware)'),
@@ -161,7 +167,10 @@ function ruleA(text: string): ContextRuleResult {
   // as any steering of a decision. Every other technique needs the effect.
   if (technique.length === 0 || effect.length === 0) return { letter: 'a', fired: false, matched: [] };
   const matched = [...technique, ...effect];
-  if (has(text, A_DETECTION)) {
+  // Review fix (2026-12-08): the detection exception holds only when every
+  // technique mention sits inside a detection / protection phrase; a system
+  // that detects deceptive adverts AND deceives customers still fires.
+  if (has(text, A_DETECTION) && !has(stripAll(text, A_DETECTION), A_TECHNIQUE)) {
     return { letter: 'a', fired: false, matched, exception: 'the system detects or blocks manipulative/deceptive techniques; it does not deploy them' };
   }
   return { letter: 'a', fired: true, matched };
@@ -204,10 +213,17 @@ const B_EXPLOIT_WEAK: Concept = [
   w('lockt|locken|lockte|dräng|überred|verleit|unter druck|manipul|beeinflussbar|leichtgläubig|in ihrer notlage|verwirrung|schwäche'),
 ];
 
+// "exploits existing teaching materials / data / opportunities" is not the
+// exploitation of a person's vulnerability (review fix 2026-12-08).
+const B_EXPLOIT_THING = new RegExp(
+  `${L}(?:exploit\\w*|take advantage of|takes advantage of|taking advantage of|took advantage of) (?:the |our |their |existing |available |new |all )?(?:existing )?(?:teaching |learning |course )?(?:materials?|data|resources?|content|opportunit\\w*|features?|synerg\\w*|technolog\\w*|potential|capacit\\w*|infrastructure|tools?|economies)`,
+  'gu',
+);
+
 function ruleB(text: string): ContextRuleResult {
   const group = find(text, B_GROUP);
   if (group.length === 0) return { letter: 'b', fired: false, matched: [] };
-  const strong = find(text, B_EXPLOIT_STRONG);
+  const strong = find(text.replace(B_EXPLOIT_THING, ' '), B_EXPLOIT_STRONG);
   if (strong.length > 0) return { letter: 'b', fired: true, matched: [...strong, ...group] };
   const weak = find(text, B_EXPLOIT_WEAK);
   const effect = find(text, DECISION_HARM);
@@ -297,8 +313,8 @@ const D_BASIS: Concept = [
 // Statutory exception: supporting a HUMAN assessment already based on OBJECTIVE
 // and VERIFIABLE facts directly linked to a criminal activity.
 const D_OBJECTIVE_FACTS: Concept = [
-  w('objective|verifiable|human assessment|supports? (?:the )?(?:human|investigators?|officers?|analysts?|prosecutors?)|evidence'),
-  w('objektiv|überprüfbar|nachprüfbar|tatsachen|beweis|menschliche\\w* bewertung|unterstützt\\w* (?:die )?ermittl'),
+  w('objective (?:and verifiable )?(?:facts|evidence)|verifiable (?:facts|evidence)'),
+  w('objektiv\\w* (?:und (?:über|nach)prüfbar\\w* )?(?:tatsachen|beweis)|(?:über|nach)prüfbar\\w* (?:tatsachen|beweis)'),
 ];
 // A negated mention of evidence ("with no link to any actual offence", "without any evidence") is not the exception.
 const D_NEGATED_FACTS = new RegExp(`${L}(?:without|no|with no|ohne|keine)\\s+(?:any\\s+|jegliche\\w*\\s+)?(?:evidence|facts|link|beweis\\w*|tatsachen|bezug)`, 'gu');
@@ -306,7 +322,18 @@ const D_NEGATED_FACTS = new RegExp(`${L}(?:without|no|with no|ohne|keine)\\s+(?:
 // Other, non-profiling inputs (criminal history): without "solely" the case is Annex III.6(d), not 5(1)(d).
 const D_OTHER_FACTORS: Concept = [
   w('criminal (?:record|history)|prior (?:convictions|offen[cs]es|arrests)|previous (?:convictions|offen[cs]es)|convictions|case files?'),
+  // Review fix (2026-12-08): observed conduct is a further material input, so
+  // without "solely" profiling is not the exclusive basis.
+  w('video|footage|cctv|surveillance (?:data|footage|images)|observed (?:conduct|acts|behaviou?r)|preparatory|transactions|financial records|location data|witness'),
   w('vorstraf|strafregister|vorstrafen|ermittlungsakte|vorherige\\w* (?:verurteilung|straftat)'),
+  w('video|videoaufnahm|überwachungsaufnahm|beobachtet\\w* (?:verhalten|handlung)|vorbereitungshandlung|transaktion|zeugen'),
+];
+
+const D_NOT_SOLELY = new RegExp(`${L}(?:not|nicht) (?:solely|only|exclusively|purely|entirely|just|ausschließlich|allein|nur|lediglich)${R}`, 'gu');
+const D_VICTIM: Concept = [w('victim|opfer|geschädigt')];
+const D_OFFENDING: Concept = [
+  w('offend|reoffend|re-offend|perpetrat|commit|become (?:a )?criminal|criminal behaviou?r|engage in crime|future offenders?|delinquen'),
+  w('begeh|straffällig|kriminell wird|täter'),
 ];
 
 function ruleD(text: string): ContextRuleResult {
@@ -316,13 +343,22 @@ function ruleD(text: string): ContextRuleResult {
   if (crime.length === 0 || predict.length === 0 || profiling.length === 0) {
     return { letter: 'd', fired: false, matched: [] };
   }
-  const solely = find(text, D_SOLELY);
+  // Review fix (2026-12-08): (d) is about the risk of the assessed person
+  // OFFENDING, not of becoming a victim.
+  if (has(text, D_VICTIM) && !has(text, D_OFFENDING)) {
+    return { letter: 'd', fired: false, matched: [] };
+  }
+  // "not solely on profiling" denies exclusivity; it is not the statutory "solely".
+  const solely = find(text.replace(D_NOT_SOLELY, ' '), D_SOLELY);
   const basis = find(text, D_BASIS);
   if (solely.length === 0 && (basis.length === 0 || has(text, D_OTHER_FACTORS))) {
     return { letter: 'd', fired: false, matched: [] };
   }
   const matched = [...crime, ...predict, ...(solely.length > 0 ? solely : basis)];
-  if (has(text.replace(D_NEGATED_FACTS, ' '), D_OBJECTIVE_FACTS)) {
+  // Review fix (2026-12-08): a prediction stated to rest SOLELY on profiling
+  // cannot be the support of a human assessment that already rests on
+  // objective, verifiable facts; the exception needs those facts named.
+  if (solely.length === 0 && has(text.replace(D_NEGATED_FACTS, ' '), D_OBJECTIVE_FACTS)) {
     return {
       letter: 'd',
       fired: false,
@@ -360,10 +396,13 @@ const E_PURPOSE: Concept = [
 ];
 
 // Exception (targeted, lawful): specific persons, lawfully obtained, consent.
+// Review fix (2026-12-08): consent of other people or lawful acquisition is not
+// an exception by itself; what matters is whether the COLLECTION is targeted.
 const E_TARGETED: Concept = [
-  w('(?:specific|named|known|wanted|individual) (?:\\S+ )?(?:suspects?|persons?|individuals?|people)|lawfully (?:obtained|acquired|collected)|with (?:their )?consent|consented|opted in|opt-in'),
-  w('gezielt\\w* (?:gesucht|ausgewählt)|rechtmäßig|einwilligung|eingewilligt'),
+  w('(?:specific|specified|named|known|wanted|individual|single|one) (?:\\S+ )?(?:suspects?|persons?|individuals?|people|actors?|person s)'),
+  w('gezielt\\w* (?:gesucht|ausgewählt)|bestimmt\\w* (?:person|verdächtig)'),
 ];
+const E_BULK = /untargeted|indiscriminat|ungezielt|wahllos|massenhaft|crawl|mass[- ]?collect|bulk|(?<![\p{L}\p{N}])(?:every|all|any|millions|billions|thousands|alle|jede\w*|millionen)(?![\p{L}\p{N}])/u;
 
 function ruleE(text: string): ContextRuleResult {
   const untargeted = find(text, E_UNTARGETED);
@@ -374,7 +413,7 @@ function ruleE(text: string): ContextRuleResult {
     return { letter: 'e', fired: false, matched: [] };
   }
   const matched = [...untargeted, ...faces, ...source, ...purpose];
-  if (has(text, E_TARGETED) && !/untargeted|indiscriminat|ungezielt|wahllos|massenhaft/u.test(text)) {
+  if (has(text, E_TARGETED) && !E_BULK.test(text)) {
     return { letter: 'e', fired: false, matched, exception: 'targeted, lawfully built image database (not untargeted scraping)' };
   }
   return { letter: 'e', fired: true, matched };
@@ -410,7 +449,17 @@ const F_SELF_REPORT: Concept = [
   w('umfrage|fragebogen|selbstauskunft|selbst angeb'),
 ];
 
-function ruleF(text: string): ContextRuleResult {
+// Physiological strain is a physical state, not an emotion (recital 18).
+const F_PHYSICAL_STRESS = new RegExp(`${L}(?:heat|thermal|physical|physiological|hitze)[- ]?(?:stress|strain|belastung)\\w*`, 'gu');
+// Text content as the only input (Art 3(39): emotion recognition is inference
+// from BIOMETRIC data; the words someone types are not biometric data).
+const F_TEXT_ONLY: Concept = [
+  w('chats?|chat messages|messages|e-?mails?|texts?|typed|written|slack|tickets|posts|comments|sentiment'),
+  w('nachrichten|e-?mails?|chats?|texte|beiträge|kommentare'),
+];
+
+function ruleF(input: string): ContextRuleResult {
+  const text = input.replace(F_PHYSICAL_STRESS, ' ');
   const tokens = text.split(' ').filter((t) => t.length > 0);
   const emotionIdx = tokenIndexes(tokens, F_EMOTION_TOKEN);
   if (emotionIdx.length === 0) return { letter: 'f', fired: false, matched: [] };
@@ -441,6 +490,14 @@ function ruleF(text: string): ContextRuleResult {
   if (has(text, F_SELF_REPORT) && !has(text, F_BIOMETRIC_SIGNAL)) {
     return { letter: 'f', fired: false, matched, exception: 'self-reported mood (survey / questionnaire); no inference from biometric data' };
   }
+  if (has(text, F_TEXT_ONLY) && !has(text, F_BIOMETRIC_SIGNAL)) {
+    return {
+      letter: 'f',
+      fired: false,
+      matched,
+      exception: 'emotion inference from text content only (no biometric data, Art 3(39)); outside Art 5(1)(f) — check whether any biometric signal (voice, face, typing dynamics) is used',
+    };
+  }
   return { letter: 'f', fired: true, matched };
 }
 
@@ -462,11 +519,14 @@ const G_INFER: Concept = [
 ];
 
 const G_SENSITIVE: Concept = [
-  x('race|races|racial|racial origin|ethnic|ethnicity|ethnic origin'),
+  // Review fix (2026-12-08): "race" only as an attribute of a person (not a
+  // sporting race); bare "sexual" (e.g. "sexual harassment") is not an attribute.
+  w('(?:\\S+ s|their|his|her|whose|its|the person s|a person s|people s) (?:likely |probable |apparent )?race' + R + '|race(?: and| or|,)(?: \\S+){0,2} (?:religio|ethnic|political|sexual|origin|gender|belief)|(?:religio\\S*|ethnic\\S*|origin|gender)(?: and| or|,) race' + R + '|racial'),
+  x('ethnic|ethnicity|ethnic origin|ethnic background'),
   w('political (?:views?|opinions?|affiliations?|leanings?|orientation|beliefs?|preferences?|stance|attitudes?)'),
   w('religio|religious'),
   w('(?:trade[- ])?union (?:membership|members?|affiliation)'),
-  w('sexual(?:ity)?' + R + '|sexual orientation|sex life|gay|lesbian|homosexual|bisexual|queer'),
+  w('sexuality' + R + '|sexual orientation|sexual preferences?|sex life|gay|lesbian|homosexual|bisexual|queer'),
   w('philosophical (?:beliefs?|views?|convictions?)'),
   w('rasse|ethnisch|politisch\\w* (?:meinung|einstellung|gesinnung|überzeugung|ausrichtung|haltung)|religion|religiös|konfession|gewerkschaft|sexuell\\w* (?:orientierung|ausrichtung|neigung)|sexualleben|homosexuell|schwul|lesbisch|weltanschau|philosophisch\\w* überzeugung'),
 ];
@@ -486,8 +546,21 @@ const G_LAW_ENFORCEMENT_CATEGORISING: Concept = [
   w('(?:polizei|strafverfolgung|ermittl)\\w*(?: \\S+){0,8} (?:kategorisier|filter|sortier|kennzeichn)\\w* (?:\\S+ ){0,4}(?:biometrisch\\w* daten|datensatz|datensätze|datenbank)'),
 ];
 
+// Review fix (2026-12-08): the labelling / filtering verb must govern the
+// dataset itself; an unlawful source or a person-level use (ads, hiring,
+// pricing, access) next to it means the exclusion does not cover the system.
+const G_LABEL_DATASET: Concept = [
+  w('(?:label|labell|annotat|filter|tag)\\w*(?: \\S+){0,6} (?:datasets?|data sets?|training data|image collections?)'),
+  w('(?:annotier|kennzeichn|filter|etikettier)\\w*(?: \\S+){0,6} \\S*(?:datensatz|datensätz|trainingsdaten)'),
+];
+const G_NOT_LAWFUL_OR_PERSON_USE: Concept = [
+  w('unlawful|illegal|without (?:their )?consent|scraped|rechtswidrig|illegal|ohne einwilligung'),
+  w('advertis|\\bads\\b|marketing|tailor|target(?:s|ed|ing)? (?:ads|offers|customers|shoppers)|pricing|prices|hire|hiring|recruit|applicants?|admission|deny|denies|refus|shoppers?|passers-?by|visitors?'),
+  w('werbung|bewerb|einstell|preise|verweiger|passant|kunden'),
+];
+
 function gExceptionIn(text: string): string | undefined {
-  if (has(text, G_LABEL_FILTER) && has(text, G_DATASET)) {
+  if (has(text, G_LABEL_FILTER) && has(text, G_DATASET) && has(text, G_LABEL_DATASET) && !has(text, G_NOT_LAWFUL_OR_PERSON_USE)) {
     return 'labelling or filtering of (lawfully acquired) biometric datasets — excluded by Art 5(1)(g)';
   }
   if (has(text, G_LAW_ENFORCEMENT_CATEGORISING)) {
@@ -541,20 +614,32 @@ const H_PUBLIC: Concept = [
   sub('platz|plätze|straße'),
 ];
 const H_LAW_ENFORCEMENT: Concept = [
-  w('police|policing|law enforcement|law-enforcement|officers?|cops?' + R + '|investigators?|security forces'),
+  w('police|policing|law enforcement|law-enforcement|police officers?|cops?' + R + '|investigators?|security forces'),
   w('polizei|polizist|strafverfolgung|ermittlungsbehörde|beamt'),
 ];
 
 // Not "real-time": post-event identification on recorded material.
 const H_POST: Concept = [
-  w('afterwards|after the fact|after the event|retrospective|post-event|post event|recorded|archived?|historical footage|later' + R),
-  w('nachträglich|aufgezeichnet|im nachhinein|archiv'),
+  w('afterwards|after the fact|after the event|retrospective|post-event|post event|recorded (?:footage|video|material|images|cctv)|archived? (?:footage|video|material)|historical footage|days later|weeks later'),
+  w('nachträglich|im nachhinein|archivierte\\w* (?:aufnahm|video)'),
+];
+// A short gap between capture and identification is still "real-time" (Art 3(42)).
+const H_SHORT_DELAY: Concept = [
+  w('seconds?|minutes? after|immediately|instantly|without (?:significant )?delay|as soon as|short delay|near[- ]real[- ]?time'),
+  w('sekunde|sofort|unverzüglich|ohne verzögerung'),
 ];
 // Not "remote identification": 1:1 verification against the person's own credential.
 const H_VERIFICATION: Concept = [
-  w('verif|one-to-one|1 ?to ?1|own (?:passport|id|identity|badge)'),
-  w('verifizier|verifikation|eigene\\w* (?:ausweis|pass)'),
+  w('one-to-one|1 ?to ?1|1 1 (?:match|verif)|matches (?:their|his|her) own|own (?:passport|id|identity|badge)|verif\\w* (?:their|his|her|the (?:traveller|passenger|user|person) s) (?:own )?identity'),
+  w('eigene\\w* (?:ausweis|pass|identität)'),
 ];
+// A watchlist search over everyone present is identification even if a human later verifies a match.
+const H_ONE_TO_MANY: Concept = [
+  w('watch ?lists?|passers?-?by|passersby|crowds?|everyone|every (?:person|passer|face|visitor)|all (?:faces|people|passers|visitors)|wanted persons'),
+  w('fahndungsliste|beobachtungsliste|menschenmenge|passant|alle\\w* (?:gesichter|personen|passant)'),
+];
+// Detecting faces only to blur / anonymise them is not identification.
+const H_BLUR: Concept = [w('blur|anonymi|pixelat|redact'), w('verpixel|unkenntlich|anonymisier')];
 // Art 5(1)(h)(i)–(iii) objectives (use stays subject to Art 5(2)–(7)).
 const H_OBJECTIVES: Concept = [
   w('missing (?:person|persons|child|children|people|girl|boy)|abduct|kidnap|trafficking|sexual exploitation'),
@@ -563,13 +648,25 @@ const H_OBJECTIVES: Concept = [
   w('vermisst|entführ|menschenhandel|sexuell\\w* ausbeut|terror|unmittelbar\\w* gefahr|gefahr für (?:leib|leben)|schwer\\w* straftat|mord|vergewaltigung'),
 ];
 
+/**
+ * Review note for (h) when the input names one of the Art 5(1)(h)(i)–(iii)
+ * objectives. The prohibition still fires: the exception applies only when
+ * the use is strictly necessary for that objective, for a specifically
+ * targeted person, under national law, with prior authorisation, a FRIA and
+ * registration (Art 5(2)–(7)) — none of which a description can establish.
+ */
+export function hObjectiveNote(input: string): string | undefined {
+  if (!has(normalize(input), H_OBJECTIVES)) return undefined;
+  return 'The input names one of the Art 5(1)(h)(i)–(iii) objectives (targeted search for victims / missing persons; specific, substantial and imminent threat to life or genuine and present or foreseeable terrorist threat; suspect of an Annex II offence punishable by at least four years). The prohibition still applies unless the use is strictly necessary for that objective, limited to a specifically targeted person, permitted by national law and authorised under Art 5(2)–(7) (prior authorisation, fundamental-rights impact assessment, registration). Check these conditions; the classifier cannot.';
+}
+
 /** Exception reason for (h), shared by the lexicon path and the context rule. */
 export function hExceptionIn(input: string): string | undefined {
   const text = normalize(input);
-  if (has(text, H_OBJECTIVES)) {
-    return 'one of the Art 5(1)(h)(i)–(iii) objectives (targeted search for victims / missing persons, imminent threat to life or terrorist attack, suspect of a serious Annex II offence); remains high-risk (Annex III.1(a)) and subject to Art 5(2)–(7) safeguards (prior authorisation, FRIA, registration, national law)';
-  }
-  if (has(text, H_POST) && !has(text, H_REALTIME)) {
+  // Review fix (2026-12-08): naming one of the (h)(i)–(iii) objectives no
+  // longer clears the prohibition (see hObjectiveNote); only the narrow
+  // "not real-time" reading does.
+  if (has(text, H_POST) && !has(text, H_REALTIME) && !has(text, H_SHORT_DELAY)) {
     return 'post-event ("post") remote biometric identification on recorded material — not "real-time" in the sense of Art 3(42) / Art 5(1)(h); Annex III.1(a) high-risk';
   }
   return undefined;
@@ -578,15 +675,19 @@ export function hExceptionIn(input: string): string | undefined {
 function ruleH(text: string, input: string): ContextRuleResult {
   const biometric = find(text, H_BIOMETRIC);
   const identify = find(text, H_IDENTIFY);
-  const realtime = find(text, H_REALTIME);
+  // Identification seconds after capture is still real-time (Art 3(42): without significant delay).
+  const realtime = [...find(text, H_REALTIME), ...find(text, H_SHORT_DELAY)];
   const pub = find(text, H_PUBLIC);
   const le = find(text, H_LAW_ENFORCEMENT);
   if (biometric.length === 0 || identify.length === 0 || realtime.length === 0 || pub.length === 0 || le.length === 0) {
     return { letter: 'h', fired: false, matched: [] };
   }
   const matched = [...biometric, ...identify, ...realtime, ...pub, ...le];
-  if (has(text, H_VERIFICATION)) {
+  if (has(text, H_VERIFICATION) && !has(text, H_ONE_TO_MANY)) {
     return { letter: 'h', fired: false, matched, exception: '1:1 biometric verification, not remote identification' };
+  }
+  if (has(text, H_BLUR) && !has(text, H_ONE_TO_MANY)) {
+    return { letter: 'h', fired: false, matched, exception: 'faces are detected only to blur / anonymise them, not to identify anyone' };
   }
   const exception = hExceptionIn(input);
   if (exception !== undefined) return { letter: 'h', fired: false, matched, exception };
@@ -610,12 +711,27 @@ export function gExceptionForInput(input: string): string | undefined {
  * here because they are typically described in a safety context.
  */
 export const EMOTION_F_EXTRA_CARVE_OUT: Concept = [
-  w('for safety|safety of|accident|fatigue|drowsiness|therapy|therapist|hospital'),
-  w('arbeitssicherheit|unfall|müdigkeit|therapie|klinik|krankenhaus'),
+  w('for safety|safety of|prevent(?:s|ing)? accidents|accident prevention|fatigue|drowsiness|therapy|therapist'),
+  w('arbeitssicherheit|unfallverhütung|unfälle zu vermeiden|müdigkeit|therapie'),
 ];
 
 export function hasExtraEmotionCarveOut(input: string): boolean {
   return has(normalize(input), EMOTION_F_EXTRA_CARVE_OUT);
+}
+
+/**
+ * Review fix (2026-12-08): the (f) carve-out turns on the intended purpose of
+ * the emotion inference itself. When the inference feeds employment or
+ * education decisions (promotion, appraisal, pay, dismissal, hiring, grading),
+ * a medical or safety word elsewhere in the input does not exempt it.
+ */
+const EMOTION_F_DECISION_PURPOSE: Concept = [
+  w('promot|performance (?:review|rating|score|evaluation|management)|apprais|bonus|pay rises?|salar|dismiss|terminat|disciplin|hiring decisions?|grades?|grading|exam results|productivity (?:score|rating|ranking)'),
+  w('beförder|leistungsbeurteil|leistungsbewert|beurteilung|bonus|gehalt|kündig|abmahn|einstellungsentscheid|noten|benotung'),
+];
+
+export function hasEmotionDecisionPurpose(input: string): boolean {
+  return has(normalize(input), EMOTION_F_DECISION_PURPOSE);
 }
 
 // ---------------------------------------------------------------------------

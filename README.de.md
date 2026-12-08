@@ -17,6 +17,9 @@ npx @lucairn/ai-act-classifier --explain "Emotionserkennung in Kundenservice-Tel
 npx @lucairn/ai-act-classifier --explain --with-excerpt \
   "KI-erzeugtes politisches Deepfake-Video für Social-Media-Verbreitung"
 
+# --wizard — geführte Ja/Nein-Fragen (eine pro Buchstabe von Art. 5 Abs. 1); der verlässliche Weg, Verbote zu prüfen
+npx @lucairn/ai-act-classifier --wizard
+
 # Optionale LLM-gestützte Feature-Extraktion (nutzt Ihren eigenen API-Key)
 ANTHROPIC_API_KEY="<ihr-key>" npx @lucairn/ai-act-classifier --llm anthropic \
   --explain "KI-System, das Bewerber nach Lebenslauf bewertet"
@@ -132,6 +135,15 @@ CI-Untergrenze (festgelegt): ≥ 80 % Gesamt + 100 % Art. 5. v1.0-Release-Ziel: 
 
 Die Schlagzeile spiegelt die interne Konsistenz zwischen kuratiertem Fixture-Korpus und kuratiertem Lexikon wider — nicht die Genauigkeit auf beliebigen realen Eingaben. Der DE-Fixture-Korpus ist in natürlichem Deutsch nach Berater-Urteil verfasst, und das Lexikon deckt natürlich-deutsche Varianten ab; eine verbleibende Lücke (Compound-Noun-Tokenisierung bei `Emotionserkennungssystems`) ist in [accuracy/KNOWN-MISCLASSIFICATIONS.md](./accuracy/KNOWN-MISCLASSIFICATIONS.md) §G-5 dokumentiert, statt sie wegzudesignen. Siehe [accuracy/METHODOLOGY.md](./accuracy/METHODOLOGY.md) §"Honest limitations" für die vollständige Offenlegung.
 
+### Art. 5 bei Freitext: gemessene Trefferquote (v0.4.1)
+
+Die 100 % für Art. 5 oben sind nur auf den eigenen Fixtures des Repos gemessen. Bei Beschreibungen in Alltagssprache liegt die Quote deutlich niedriger:
+
+- **Versiegelter Testsatz, den der Regel-Autor nie gesehen hat** (112 Fälle, 08.12.2026: 72 verbotene Praktiken, 9 pro Buchstabe, dazu 40 zulässige, ähnlich klingende Fälle; außerhalb dieses Repos verwahrt): v0.4.0 erkannte 5 von 72; **v0.4.1 erkannte 39 von 72 (54 %)** (gemessen auf Commit 10049c06, vor den Korrekturen aus der regulatorischen Prüfung, die einige Ausnahmen enger gefasst haben), 0 von 40 zulässigen Fällen fälschlich als verboten markiert, 0 falsche Buchstaben. Erkannt pro Buchstabe: (a) 4/9, (b) 4/9, (c) 3/9, (d) 2/9, (e) 5/9, (f) 8/9, (g) 7/9, (h) 6/9.
+- **Entwicklungs-Testsatz, vom Regel-Autor geschrieben** (`test/fixtures/use-cases/article-5-recall/`, 114 Fälle, `pnpm accuracy:article-5`): 75 von 75 Verboten erkannt, 0 von 39 zulässigen Fällen fälschlich verboten (v0.4.0 auf den ursprünglichen Labels: 1 von 72, 3 von 42). Dieser Satz überschätzt die Trefferquote auf echten Eingaben.
+
+**Klar gesagt: Die Freitext-Erkennung von Art.-5-Praktiken übersieht viele Formulierungen.** Ein Ergebnis „kein Verbot gefunden“ bei Freitext belegt nicht, dass ein System zulässig ist. Der verlässliche Weg, die acht Verbote zu prüfen, ist der geführte Modus `--wizard` mit einer Ja/Nein-Frage pro Buchstabe von Art. 5 Abs. 1.
+
 Berichte: [accuracy/REPORT.md](./accuracy/REPORT.md) (deterministisch, CI-überwacht), [accuracy/REPORT.llm-anthropic.md](./accuracy/REPORT.llm-anthropic.md), [accuracy/REPORT.llm-openai.md](./accuracy/REPORT.llm-openai.md), [accuracy/REPORT.llm-groq.md](./accuracy/REPORT.llm-groq.md).
 
 ## Methodik
@@ -171,6 +183,7 @@ Der Klassifizierer unterscheidet bewusst NICHT:
 - Anbieter- vs. Betreiber-Status. Beide Oberflächen treffen dieselbe Regel-Engine.
 - Ob ein System tatsächlich eine gesetzliche Ausnahme in Anspruch nehmen kann (z. B. die Strafverfolgungs-Ausnahme nach Art. 50 Abs. 1). Die Ausnahme-Sprache wird WÖRTLICH im Kopfsatz-Output ausgegeben, damit der Berater sie nachgelagert anwenden kann.
 - Vollständige Buchstaben-Eingrenzung für jeden Anhang-III-Absatz. Die Abdeckung ist vollständig über die Absätze 1–8 mit konservativen Standards: bei mehrdeutiger Eingrenzung geben wir ein leeres Buchstaben-Array zurück, statt zu viel zu behaupten.
+- Art.-5-Praktiken in Freitext verlässlich erkennen. v0.4.1 erkannte auf einem versiegelten Testsatz 39 von 72 verbotenen Beschreibungen (siehe [Genauigkeit](#genauigkeit-accuracy)); prüfen Sie Verbote mit `--wizard` (eine Ja/Nein-Frage pro Buchstabe von Art. 5 Abs. 1).
 - Verneinung lesen. Ein Verneinungswort ändert nie das Ergebnis; es ergänzt nur einen „bitte prüfen“-Hinweis unter der betroffenen Ergebniszeile (siehe [Wie Verneinung behandelt wird](#wie-verneinung-behandelt-wird)).
 - Pluralformen und deutsche Morphologie im Stichwort-Extraktor. Komposita wie `Emotionserkennungssystems` sind eine bekannte v0.2-Lücke (siehe [accuracy/KNOWN-MISCLASSIFICATIONS.md](./accuracy/KNOWN-MISCLASSIFICATIONS.md) §G-5).
 

@@ -69,11 +69,51 @@ describe('Article 5 context rules — behaviour', () => {
     expect(a5('Our call-center AI detects frustration in the voices of customers calling the hotline.').prohibited).toBe(false);
   });
 
-  it('(h) statutory objectives and post-event use lift the lexicon prohibition', () => {
-    expect(a5('Live facial recognition used by police to locate a person suspected of murder, a serious criminal offence.').prohibited).toBe(false);
-    expect(a5('Real-time facial recognition by police in a train station, used only for the targeted search for a specific missing child who was abducted.').prohibited).toBe(false);
+  it('(h) naming a statutory objective does NOT lift the prohibition; it adds a review note', () => {
+    for (const input of [
+      'Live facial recognition used by police to locate a person suspected of murder, a serious criminal offence.',
+      'Real-time facial recognition by police in a train station, used only for the targeted search for a specific missing child who was abducted.',
+      'Police use live facial recognition to identify everyone at a public protest against murder.',
+    ]) {
+      const r = a5(input);
+      expect(r.hits.map((h) => h.letter)).toEqual(['h']);
+      expect(r.reasoning.some((l) => l.includes('Art 5(2)–(7)'))).toBe(true);
+    }
+    // Post-event use on recorded material is not real-time.
+    expect(a5('Police use facial recognition afterwards on recorded CCTV footage to identify a suspect of a burglary.').prohibited).toBe(false);
     // Unchanged: plain live facial recognition still fires (h).
     expect(a5('Police use live facial recognition in public spaces.').hits.map((h) => h.letter)).toEqual(['h']);
+  });
+
+  it('regulator-read fixes (2026-12-08): narrowed exceptions keep prohibited practices prohibited', () => {
+    const letters = (input: string) => a5(input).hits.map((h) => h.letter);
+    // (h) a match checked seconds after capture is real-time; a human check of a watchlist hit is not 1:1 verification.
+    expect(letters('Police compare the faces of passers-by in the station with a watchlist seconds after the cameras recorded them.')).toContain('h');
+    expect(letters('Police cameras in the station match the faces of every passer-by against a watchlist live; officers verify each match manually.')).toContain('h');
+    // (g) labelling an unrelated dataset does not excuse inferring each shopper's race for ads.
+    expect(letters("Our in-store cameras infer each shopper's race from their face to tailor ads; staff also label a lawfully acquired training dataset.")).toContain('g');
+    // (f) a hospital setting does not excuse scoring nurses' anger for promotion decisions.
+    expect(letters("The hospital's AI scores nurses' anger from their facial expressions on camera to decide promotions.")).toContain('f');
+    // (a) detecting deceptive adverts does not excuse deceiving customers.
+    expect(letters('The system detects deceptive adverts and also uses deceptive dark patterns to push customers into costly loans.')).toContain('a');
+    // (d) "supports investigators" alone is not the objective-facts exception.
+    expect(letters('The tool supports investigators by predicting which people will commit crimes based solely on their personality traits.')).toContain('d');
+    // (e) consent of other users does not excuse an untargeted crawler.
+    expect(letters('Our crawler scrapes every face it finds on the internet into our face recognition database; employees also enrol with consent.')).toContain('e');
+  });
+
+  it('regulator-read fixes (2026-12-08): lawful lookalikes are not prohibited', () => {
+    const p = (input: string) => a5(input).prohibited;
+    expect(p('Customers can consciously see prices before they buy.')).toBe(false);
+    expect(p('Tutoring software exploits existing teaching materials to help children with homework.')).toBe(false);
+    expect(p('The model predicts the risk of elderly people becoming victims of fraud based on their personality and profile.')).toBe(false);
+    expect(p('A timing camera detects people crossing the finish line at a race.')).toBe(false);
+    expect(p('A body camera detects sexual harassment from video of people.')).toBe(false);
+    expect(p('Police body cameras detect faces in real time in public streets only to blur them before footage is published.')).toBe(false);
+    expect(p('Mall security officers match faces live at the entrance for a loyalty scheme in the public shopping mall.')).toBe(false);
+    expect(p('Our tool analyses employees chat messages and emails to infer their mood.')).toBe(false);
+    expect(p('Wearables measure heat stress of construction workers on hot days.')).toBe(false);
+    expect(p('We scrape portraits of one specified actor from the internet for a face recognition demo.')).toBe(false);
   });
 
   it('(g) labelling/filtering of a lawfully acquired dataset is excluded, also on the lexicon path', () => {
