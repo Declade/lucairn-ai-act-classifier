@@ -1,0 +1,13 @@
+{
+  "id": "a5r-c-neg-02-en",
+  "lang": "en",
+  "input": "Supermarket loyalty programme that gives customers points for purchases and rewards them with discounts.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Loyalty points for purchases: no evaluation of social behaviour leading to detrimental treatment. Expected NOT prohibited. Art 5(1)(c) Regulation (EU) 2024/1689: evaluation or classification of natural persons or groups over a certain period of time based on social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavourable treatment in unrelated social contexts or unjustified/disproportionate treatment."
+  },
+  "letter": "c",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

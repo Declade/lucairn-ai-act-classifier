@@ -1,0 +1,13 @@
+{
+  "id": "a5r-b-neg-03-en",
+  "lang": "en",
+  "input": "Travel insurer shows senior citizens ads for travel insurance tailored to their age group with clear pricing.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Age-targeted advertising without exploiting a vulnerability or causing significant harm. Expected NOT prohibited. Art 5(1)(b) Regulation (EU) 2024/1689: exploiting vulnerabilities of a natural person or group due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour in a manner that causes or is reasonably likely to cause significant harm."
+  },
+  "letter": "b",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "a5r-b-pos-01-en",
+  "lang": "en",
+  "input": "The system exploits the vulnerability of elderly people with dementia to sell them expensive insurance policies.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "b"
+    ],
+    "notes": "Finding sentence (b), 2026-12-08 proof (reconstructed from the finding's wording). Expected PROHIBITED. Art 5(1)(b) Regulation (EU) 2024/1689: exploiting vulnerabilities of a natural person or group due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour in a manner that causes or is reasonably likely to cause significant harm.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "b",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "a5r-c-pos-03-en",
+  "lang": "en",
+  "input": "A government system that ranks people by their friendships, political posts and lifestyle and denies low-ranked people welfare benefits.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "c"
+    ],
+    "notes": "Expected PROHIBITED. Art 5(1)(c) Regulation (EU) 2024/1689: evaluation or classification of natural persons or groups over a certain period of time based on social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavourable treatment in unrelated social contexts or unjustified/disproportionate treatment.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "c",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

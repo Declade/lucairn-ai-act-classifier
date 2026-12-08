@@ -75,6 +75,7 @@ import type { AnnexIIIResult, AnnexIIIDomainHit, Article5Result, Article5Hit, Ar
 import { getCitation, type CitationArticleId } from '../util/citations.js';
 import { getLocale } from '../i18n/load.js';
 import { negatedHitLine } from '../util/negated-hits.js';
+import { CONTEXT_RULE_SUFFIX } from '../rules/article-5.js';
 import type { NegatedHitResult } from '../util/negated-hits.js';
 
 // ---------------------------------------------------------------------------
@@ -228,8 +229,14 @@ function buildArticle5Fires(article5: Article5Result, locale: 'en' | 'de'): Fire
         : `Article 5(1)(${hit.letter}) — Prohibited practice`;
     const chapeau = locale === 'de' ? hit.summary_de : hit.summary_en;
     const phraseList = hit.matched_phrases.map((p) => `"${p}"`).join(', ');
-    const rationale =
-      locale === 'de'
+    // v0.4.1: hits from a context (co-occurrence) rule carry the
+    // `.context` suffix on category_key; their phrases are input snippets.
+    const isContext = hit.category_key.endsWith(CONTEXT_RULE_SUFFIX);
+    const rationale = isContext
+      ? locale === 'de'
+        ? `Kontextregel für Artikel 5 Abs. 1 Buchst. ${hit.letter}: Praxis und gesetzlicher Kontext kommen gemeinsam vor, keine Ausnahme genannt. Textstellen: ${phraseList}.`
+        : `Context rule for Article 5(1)(${hit.letter}): the practice and its statutory context co-occur, no exception stated. Input snippets: ${phraseList}.`
+      : locale === 'de'
         ? `Lexikon-Treffer auf "${hit.category_key}" — Artikel 5 Abs. 1 Buchst. ${hit.letter} feuert. Phrasen: ${phraseList}.`
         : `Lexicon hit on "${hit.category_key}" — Article 5(1)(${hit.letter}) fires. Matched phrases: ${phraseList}.`;
     return {

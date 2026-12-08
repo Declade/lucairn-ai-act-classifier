@@ -1,0 +1,13 @@
+{
+  "id": "a5r-h-neg-04-en",
+  "lang": "en",
+  "input": "Face verification at the airport e-gate checks that the traveller matches their own passport photo.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "1:1 biometric verification, not remote identification. Expected NOT prohibited. Art 5(1)(h) Regulation (EU) 2024/1689: 'real-time' remote biometric identification in publicly accessible spaces for law enforcement, unless strictly necessary for (i) targeted search for specific victims of abduction, trafficking or sexual exploitation or missing persons, (ii) prevention of a specific, substantial and imminent threat to life or a terrorist attack, (iii) localisation or identification of a suspect of an Annex II offence; those uses remain subject to Art 5(2)-(7)."
+  },
+  "letter": "h",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

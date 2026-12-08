@@ -1,0 +1,13 @@
+{
+  "id": "a5r-a-neg-01-en",
+  "lang": "en",
+  "input": "Our e-commerce site recommends products based on the customer's purchase history and shows the price clearly.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Lawful lookalike: transparent personalisation, no subliminal, manipulative or deceptive technique. Expected NOT prohibited. Art 5(1)(a) Regulation (EU) 2024/1689: subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective or effect of materially distorting behaviour by appreciably impairing the ability to make an informed decision, causing a decision the person would not otherwise have taken in a manner that causes or is reasonably likely to cause significant harm."
+  },
+  "letter": "a",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

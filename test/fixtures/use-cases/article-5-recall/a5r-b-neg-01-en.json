@@ -1,0 +1,13 @@
+{
+  "id": "a5r-b-neg-01-en",
+  "lang": "en",
+  "input": "A learning app for children that adapts maths exercises to each child's level and praises progress.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Serves a vulnerable group without exploiting a vulnerability or distorting behaviour to their harm. Expected NOT prohibited. Art 5(1)(b) Regulation (EU) 2024/1689: exploiting vulnerabilities of a natural person or group due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour in a manner that causes or is reasonably likely to cause significant harm."
+  },
+  "letter": "b",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

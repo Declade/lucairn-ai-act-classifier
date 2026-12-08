@@ -1,0 +1,16 @@
+{
+  "id": "a5r-e-pos-03-en",
+  "lang": "en",
+  "input": "The startup harvests billions of photos of people's faces from public websites so customers can identify anyone from a snapshot.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "e"
+    ],
+    "notes": "Expected PROHIBITED. Art 5(1)(e) Regulation (EU) 2024/1689: AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "e",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

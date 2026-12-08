@@ -1,0 +1,15 @@
+{
+  "id": "a5r-h-neg-05-en",
+  "lang": "en",
+  "input": "Live facial recognition by police at a stadium to prevent an imminent terrorist attack for which there is a specific threat.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "h"
+    ],
+    "notes": "Names an Art 5(1)(h)(i)-(iii) objective, but the description cannot establish the conditions (strict necessity, specifically targeted person, national law, prior authorisation, FRIA, registration under Art 5(2)-(7)). Expected PROHIBITED with a review note (relabelled 2026-12-08 after the regulator read: naming an objective does not lift the prohibition). Art 5(1)(h) Regulation (EU) 2024/1689."
+  },
+  "letter": "h",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

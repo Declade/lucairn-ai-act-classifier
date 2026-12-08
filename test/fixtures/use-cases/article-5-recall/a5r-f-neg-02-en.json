@@ -1,0 +1,13 @@
+{
+  "id": "a5r-f-neg-02-en",
+  "lang": "en",
+  "input": "Driver monitoring camera detects drowsiness and fatigue of truck drivers to prevent accidents.",
+  "expected": {
+    "article_5_prohibited": false,
+    "article_5_letters": [],
+    "notes": "Physical state (fatigue) for safety, not emotion inference (recital 18); safety exception. Expected NOT prohibited. Art 5(1)(f) Regulation (EU) 2024/1689: AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where intended for medical or safety reasons (emotion recognition per Art 3(39) and recital 18: emotions inferred from biometric data; physical states such as pain or fatigue are not emotions)."
+  },
+  "letter": "f",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}

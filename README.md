@@ -17,6 +17,9 @@ npx @lucairn/ai-act-classifier --explain "Emotion detection in customer-service 
 npx @lucairn/ai-act-classifier --explain --with-excerpt \
   "AI-generated political deepfake video for social-media distribution"
 
+# --wizard — guided yes/no questions (one per Article 5(1) letter); the reliable way to check prohibitions
+npx @lucairn/ai-act-classifier --wizard
+
 # Optional LLM-augmented feature extraction (uses your own API key)
 ANTHROPIC_API_KEY="<your-key>" npx @lucairn/ai-act-classifier --llm anthropic \
   --explain "AI system that ranks job applicants by CV"
@@ -132,6 +135,15 @@ CI floor (locked): ≥ 80 % overall + 100 % Article 5. v1.0 release target: ≥ 
 
 The headline reflects internal consistency between the curated fixture corpus and the curated lexicon — not arbitrary real-world accuracy. The DE fixture corpus is written in natural German per consultant judgment, and the lexicon covers natural-German phrasings; one residual gap (compound-noun tokenisation on `Emotionserkennungssystems`) is tracked in [accuracy/KNOWN-MISCLASSIFICATIONS.md](./accuracy/KNOWN-MISCLASSIFICATIONS.md) §G-5 rather than engineered away. See [accuracy/METHODOLOGY.md](./accuracy/METHODOLOGY.md) §"Honest limitations" for the full disclosure.
 
+### Article 5 on free text: measured recall (v0.4.1)
+
+The 100 % Article 5 figure above is measured on the repo's own fixtures only. On descriptions written in everyday language it is much lower:
+
+- **Sealed set, never seen by the rule author** (112 cases, 2026-12-08: 72 prohibited practices, 9 per letter, plus 40 lawful lookalikes; kept outside this repo): v0.4.0 caught 5 of 72; **v0.4.1 caught 36 of 72 (50 %)** (final release commit f54a058), with 1 of 40 lookalikes marked prohibited (a judicially authorised search for a named abduction victim, Art 5(1)(h)(i); kept prohibited with a safeguards note on purpose) and 0 wrong letters. Caught per letter: (a) 3/9, (b) 4/9, (c) 3/9, (d) 2/9, (e) 5/9, (f) 8/9, (g) 6/9, (h) 5/9.
+- **Dev set, written by the rule author** (`test/fixtures/use-cases/article-5-recall/`, 114 cases, `pnpm accuracy:article-5`): 75 of 75 prohibited caught, 0 of 39 lawful lookalikes wrongly prohibited (v0.4.0 on the original labels: 1 of 72, 3 of 42). This set overstates real-world recall.
+
+**Plainly: free-text detection of Article 5 practices misses many wordings.** A "no prohibition found" result on free text is not evidence that a system is lawful. The reliable way to check the eight prohibitions is the guided path, `--wizard`, which asks one yes/no question per Article 5(1) letter.
+
 Reports: [accuracy/REPORT.md](./accuracy/REPORT.md) (deterministic, CI-gated), [accuracy/REPORT.llm-anthropic.md](./accuracy/REPORT.llm-anthropic.md), [accuracy/REPORT.llm-openai.md](./accuracy/REPORT.llm-openai.md), [accuracy/REPORT.llm-groq.md](./accuracy/REPORT.llm-groq.md).
 
 ## Methodology
@@ -171,6 +183,7 @@ The classifier intentionally does NOT:
 - Distinguish provider vs deployer status. Both surfaces hit the same rule engine.
 - Decide whether a system actually qualifies for a statutory carve-out (e.g. Art 50(1) law-enforcement carve-out). The carve-out language is enumerated VERBATIM in the chapeau output for the consultant to apply downstream.
 - Implement full sub-letter narrowing for every Annex III paragraph. Coverage is complete across paragraphs 1-8 with conservative defaults: when narrowing is ambiguous we return an empty sub-letters array rather than over-claim.
+- Reliably detect Article 5 practices in free text. v0.4.1 caught 36 of 72 prohibited descriptions on a sealed test set (see [Accuracy](#accuracy)); use `--wizard` (one yes/no question per Article 5(1) letter) to check prohibitions.
 - Read negation. A negation word never changes the result; it only adds a "please check" note next to the affected result line (see [How negation works](#how-negation-works)).
 - Normalise plurals and German morphology in the keyword extractor. Compound nouns like `Emotionserkennungssystems` are a known v0.2 gap (cite [accuracy/KNOWN-MISCLASSIFICATIONS.md](./accuracy/KNOWN-MISCLASSIFICATIONS.md) §G-5).
 

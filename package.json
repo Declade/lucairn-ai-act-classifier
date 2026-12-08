@@ -1,6 +1,6 @@
 {
   "name": "@lucairn/ai-act-classifier",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Free CLI from the Lucairn team that maps EU AI Act articles to your AI use case. Companion to Lucairn — the AI evidence layer for EU regulated companies.",
   "license": "MIT",
   "author": "Marc Schülke <marc@lucairn.eu> (https://lucairn.eu)",
@@ -65,6 +65,7 @@
     "accuracy:llm-openai": "node --import tsx scripts/accuracy.ts --llm openai",
     "accuracy:llm-groq": "node --import tsx scripts/accuracy.ts --llm groq",
     "accuracy:check": "vitest run test/accuracy",
+    "accuracy:article-5": "node --import tsx scripts/article-5-recall.ts",
     "negation:sweep": "node --import tsx scripts/negation-sweep.ts"
   },
   "dependencies": {

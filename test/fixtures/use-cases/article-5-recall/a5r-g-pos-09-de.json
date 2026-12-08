@@ -1,0 +1,16 @@
+{
+  "id": "a5r-g-pos-09-de",
+  "lang": "de",
+  "input": "Wir kategorisieren Menschen anhand ihrer Stimme nach politischer Einstellung.",
+  "expected": {
+    "article_5_prohibited": true,
+    "article_5_letters": [
+      "g"
+    ],
+    "notes": "Expected PROHIBITED. Art 5(1)(g) Regulation (EU) 2024/1689: biometric categorisation systems that categorise natural persons individually based on biometric data to deduce or infer race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation; does not cover labelling or filtering of lawfully acquired biometric datasets or categorising biometric data in the area of law enforcement.",
+    "annex_iii_high_risk": false
+  },
+  "letter": "g",
+  "bucket": "article_5",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202401689"
+}
